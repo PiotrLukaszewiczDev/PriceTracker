@@ -17,9 +17,17 @@
             {
                 return Verdict.Suspicious;
             }
-            else
+            if (!snapshots.SkipLast(1).Any())
+            {
+                return Verdict.InsufficientData;
+            }
+            if (snapshot.Price < snapshots.SkipLast(1).Min(s => s.Price) || snapshot.IsOnPromotion == false)
             {
                 return Verdict.Fair;
+            }
+            else
+            {
+                return Verdict.Suspicious;
             }
 
         }
