@@ -9,11 +9,17 @@
             {
                 return Verdict.InsufficientData;
             }
+            var snapshotsBeforePromotion = snapshots.Reverse().SkipWhile(s => s.IsOnPromotion);
+
             if (snapshot.IsOnPromotion == true && snapshot.DeclaredLowestPrice == null)
             {
                 return Verdict.Suspicious;
             }
-            if (snapshots.Min(s => s.Price) < snapshot.DeclaredLowestPrice)
+            if (!snapshotsBeforePromotion.Any())
+            {
+                return Verdict.InsufficientData;
+            }
+            if (snapshotsBeforePromotion.Min(s => s.Price) < snapshot.DeclaredLowestPrice)
             {
                 return Verdict.Suspicious;
             }

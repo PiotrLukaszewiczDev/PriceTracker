@@ -161,10 +161,53 @@
             var evaluator = new PriceSnapshotEvaluator();
 
             // Act
-            var result = evaluator.Evaluate(new[] { snapshot1,snapshot2, snapshot3});
+            var result = evaluator.Evaluate(new[] { snapshot1, snapshot2, snapshot3 });
 
             // Assert
             Assert.Equal(Verdict.Fair, result);
+        }
+
+        [Fact]
+        public void Evaluate_MinimumPriceBeforePromotionEqualToDeclaredLowestPrice_ReturnsFair()
+        {
+            // Arrange
+            var snapshot1 = new PriceSnapshot
+            {
+                Price = 100,
+                IsOnPromotion = false
+            };
+            var snapshot2 = new PriceSnapshot
+            {
+                Price = 80,
+                IsOnPromotion = true,
+                DeclaredLowestPrice = 100
+            };
+            var evaluator = new PriceSnapshotEvaluator();
+
+            // Act
+            var result = evaluator.Evaluate(new[] { snapshot1, snapshot2 });
+
+            // Assert
+            Assert.Equal(Verdict.Fair, result);
+        }
+
+        [Fact]
+        public void Evaluate_NoSnapshotsBeforePromotion_ReturnsInsufficientData()
+        {
+            // Arrange
+            var snapshot1 = new PriceSnapshot
+            {
+                Price = 80,
+                IsOnPromotion = true,
+                DeclaredLowestPrice = 100
+            };
+            var evaluator = new PriceSnapshotEvaluator();
+
+            // Act
+            var result = evaluator.Evaluate(new[] { snapshot1 });
+
+            //Assert
+            Assert.Equal(Verdict.InsufficientData, result);
         }
     }
 }
